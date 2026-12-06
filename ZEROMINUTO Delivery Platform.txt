@@ -1,0 +1,1550 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  MapPin, ShoppingBag, Search, User, Bike, Store, ShieldAlert, Headphones,
+  CheckCircle2, Clock, AlertTriangle, ChevronRight, Star, Plus, Minus, Trash2,
+  Filter, Navigation, ArrowRight, DollarSign, Package, Bell, RefreshCw, Send,
+  SlidersHorizontal, Sparkles, AlertCircle, X, ExternalLink, Check, Heart, Eye,
+  Lock, Camera, ShieldCheck, Map, List, Phone, Layers, ToggleLeft, ToggleRight
+} from 'lucide-react';
+
+// ==========================================
+// MOCK DATA FOR GUAÍBA & ELDORADO DO SUL
+// ==========================================
+
+const INITIAL_STORES = [
+  {
+    id: 'st-1',
+    name: 'Guaíba Burger Club',
+    city: 'Guaíba',
+    category: 'Hamburguerias',
+    rating: 4.9,
+    reviewsCount: 328,
+    deliveryTime: '25-35 min',
+    fee: 4.50,
+    isOpen: true,
+    address: 'Av. João Pessoa, 420 - Centro, Guaíba - RS',
+    image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&auto=format&fit=crop&q=80',
+    banner: 'https://images.unsplash.com/photo-1550547660-d9450f859349?w=1200&auto=format&fit=crop&q=80',
+    description: 'Hambúrgueres artesanais na brasa com carnes nobres e molhos da casa.',
+    coords: { x: 38, y: 45 }, // canvas % position simulation
+    products: [
+      { id: 'p1', name: 'Zerominuto Smash Double', price: 34.90, desc: 'Dois pães selados na manteiga, 2x smash burger 90g, queijo cheddar fatiado e molho especial ZM.', image: 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=400&auto=format&fit=crop&q=80', tag: 'Mais Pedido' },
+      { id: 'p2', name: 'Bacon Monster RS', price: 42.00, desc: 'Pão brioche, hambúrguer 180g, muito bacon crocante, geleia de pimenta e queijo provolone.', image: 'https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=400&auto=format&fit=crop&q=80', tag: 'Destaque' },
+      { id: 'p3', name: 'Batata Rústica Guaíba', price: 18.50, desc: 'Batatas temperadas com alecrim, alho assado e maionese verde.', image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400&auto=format&fit=crop&q=80' }
+    ]
+  },
+  {
+    id: 'st-2',
+    name: 'Pizzaria Eldorado Premium',
+    city: 'Eldorado do Sul',
+    category: 'Pizzarias',
+    rating: 4.8,
+    reviewsCount: 215,
+    deliveryTime: '30-40 min',
+    fee: 5.00,
+    isOpen: true,
+    address: 'Estrada Getúlio Vargas, 1050 - Eldorado do Sul - RS',
+    image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&auto=format&fit=crop&q=80',
+    banner: 'https://images.unsplash.com/photo-1579751626657-72bc17010498?w=1200&auto=format&fit=crop&q=80',
+    description: 'Pizzas artesanais assadas em forno de pedra com ingredientes selecionados.',
+    coords: { x: 72, y: 30 },
+    products: [
+      { id: 'p4', name: 'Pizza Gaúcha da Casa (Grande)', price: 68.00, desc: 'Molho artesanal, muçarela, costela desfiada ao alho e óleo, cebola roxa e borda recheada.', image: 'https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=400&auto=format&fit=crop&q=80', tag: 'Campeã' },
+      { id: 'p5', name: 'Pizza Quatro Queijos Real', price: 59.90, desc: 'Muçarela, gorgonzola, provolone e catupiry original com orégano fresco.', image: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=400&auto=format&fit=crop&q=80' }
+    ]
+  },
+  {
+    id: 'st-3',
+    name: 'Sushi Guaíba Zen',
+    city: 'Guaíba',
+    category: 'Restaurantes',
+    rating: 4.95,
+    reviewsCount: 410,
+    deliveryTime: '35-50 min',
+    fee: 6.00,
+    isOpen: true,
+    address: 'Rua São José, 185 - Guaíba - RS',
+    image: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=600&auto=format&fit=crop&q=80',
+    banner: 'https://images.unsplash.com/photo-1611143669185-af224c5e3252?w=1200&auto=format&fit=crop&q=80',
+    description: 'Culinária japonesa contemporânea com salmão fresco diário.',
+    coords: { x: 45, y: 62 },
+    products: [
+      { id: 'p6', name: 'Combo ZEROMINUTO 30 Peças', price: 89.90, desc: '10 Hossomakis salmão, 10 Uramakis philadelphia, 5 Niguiris salmão e 5 Sashimis.', image: 'https://images.unsplash.com/photo-1617196034796-73dfa7b1fd56?w=400&auto=format&fit=crop&q=80', tag: 'Destaque' }
+    ]
+  },
+  {
+    id: 'st-4',
+    name: 'Padaria & Confeitaria Alvorada',
+    city: 'Eldorado do Sul',
+    category: 'Padarias',
+    rating: 4.7,
+    reviewsCount: 180,
+    deliveryTime: '15-25 min',
+    fee: 3.50,
+    isOpen: false,
+    address: 'Av. A. J. Renner, 310 - Eldorado do Sul - RS',
+    image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&auto=format&fit=crop&q=80',
+    banner: 'https://images.unsplash.com/photo-1517433670267-08bbd4be890f?w=1200&auto=format&fit=crop&q=80',
+    description: 'Pães quentinhos, tortas doces, salgados folhados e café especial.',
+    coords: { x: 80, y: 50 },
+    products: [
+      { id: 'p7', name: 'Torta Marta Rocha (Fatia)', price: 16.00, desc: 'Fatia generosa com pão de ló, crocante de nozes, suspiro e doce de leite.', image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&auto=format&fit=crop&q=80' }
+    ]
+  }
+];
+
+const CATEGORIES = [
+  { name: 'Todas', icon: '✨' },
+  { name: 'Hamburguerias', icon: '🍔' },
+  { name: 'Pizzarias', icon: '🍕' },
+  { name: 'Lanches', icon: '🍟' },
+  { name: 'Restaurantes', icon: '🍱' },
+  { name: 'Padarias', icon: '🥖' },
+  { name: 'Docerias', icon: '🍰' },
+  { name: 'Conveniências', icon: '🏪' },
+  { name: 'Entregas particulares', icon: '📦' }
+];
+
+// Main App Component
+export default function App() {
+  // Navigation & Role State
+  const [activePortal, setActivePortal] = useState('customer'); // customer, store, courier, admin, support, profile
+  const [selectedCity, setSelectedCity] = useState('Guaíba'); // Guaíba | Eldorado do Sul
+  const [viewMode, setViewMode] = useState('list'); // list | map
+  const [selectedCategory, setSelectedCategory] = useState('Todas');
+  const [searchQuery, setSearchQuery] = useState('');
+  
+  // App Data States
+  const [stores, setStores] = useState(INITIAL_STORES);
+  const [activeStoreModal, setActiveStoreModal] = useState(null);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [cart, setCart] = useState([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [couponCode, setCouponCode] = useState('');
+  const [appliedDiscount, setAppliedDiscount] = useState(0);
+
+  // Particular Deliveries State
+  const [particularModal, setParticularModal] = useState(false);
+  const [particularForm, setParticularForm] = useState({
+    pickup: 'Av. João Pessoa, 100 - Guaíba',
+    dropoff: 'Estrada Getúlio Vargas, 450 - Eldorado do Sul',
+    desc: 'Documentos urgentes de cartório em envelope lacrado',
+    vehicle: 'Motoboy'
+  });
+
+  // Orders Engine State
+  const [orders, setOrders] = useState([
+    {
+      id: 'ZM-9842',
+      customerName: 'Lucas Silva',
+      phone: '(51) 99881-2211',
+      storeId: 'st-1',
+      storeName: 'Guaíba Burger Club',
+      items: [{ name: 'Zerominuto Smash Double', price: 34.90, quantity: 2 }],
+      total: 74.30,
+      deliveryFee: 4.50,
+      status: 'EM_PREPARO', // PENDENTE, ACEITO, EM_PREPARO, AGUARDANDO_ENTREGADOR, EM_TRANSITO, ENTREGUE, CANCELADO
+      courierId: 'cr-1',
+      courierName: 'Mateus Oliveira (Moto - Guaíba)',
+      deliveryAddress: 'Rua Santa Catarina, 420, Apt 302 - Guaíba - RS',
+      createdAt: '19:42'
+    }
+  ]);
+
+  // Auth & Roles Simulation
+  const [authModal, setAuthModal] = useState(false);
+  const [userRoleToRegister, setUserRoleToRegister] = useState('customer');
+  const [currentUser, setCurrentUser] = useState({
+    id: 'u-1',
+    name: 'Carlos Eduardo',
+    email: 'carlos@zerominuto.com.br',
+    city: 'Guaíba',
+    role: 'customer'
+  });
+
+  // AI Support System State
+  const [supportTickets, setSupportTickets] = useState([
+    {
+      id: 'TK-102',
+      userName: 'Mateus Oliveira (Entregador)',
+      userRole: 'courier',
+      category: 'Endereço não localizado',
+      priority: 'Alta',
+      status: 'Em Análise pela IA',
+      orderId: 'ZM-9842',
+      messages: [
+        { sender: 'user', text: 'Cheguei no número 420 da Rua Santa Catarina mas o portão está trancado e o cliente não atende telefone.' },
+        { sender: 'ai', text: 'Olá Mateus! Identifiquei o pedido ZM-9842. Enviei um aviso prioritário via notificação push para o cliente Lucas Silva. Aguarde 3 minutos no local. Se ele não responder, liberaremos o protocolo de devolução sem prejuízo à sua taxa.' }
+      ]
+    }
+  ]);
+  const [isSupportChatOpen, setIsSupportChatOpen] = useState(false);
+  const [aiChatInput, setAiChatInput] = useState('');
+  const [aiChatMessages, setAiChatMessages] = useState([
+    { sender: 'ai', text: 'Olá! Sou o ZERO ASSISTENTE. Como posso te ajudar hoje em Guaíba ou Eldorado do Sul?' }
+  ]);
+
+  // Toast System
+  const [toast, setToast] = useState(null);
+  const showToast = (msg, type = 'success') => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 3500);
+  };
+
+  // Cart helper functions
+  const addToCart = (product, store) => {
+    if (cart.length > 0 && cart[0].storeId !== store.id) {
+      if (!window.confirm('Seu carrinho possui itens de outro estabelecimento. Deseja limpar para adicionar este?')) {
+        return;
+      }
+      setCart([]);
+    }
+    setCart(prev => {
+      const existing = prev.find(item => item.id === product.id);
+      if (existing) {
+        return prev.map(item => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item);
+      }
+      return [...prev, { ...product, storeId: store.id, storeName: store.name, quantity: 1 }];
+    });
+    showToast(`${product.name} adicionado ao carrinho!`);
+  };
+
+  const updateCartQty = (id, delta) => {
+    setCart(prev => prev.map(item => {
+      if (item.id === id) {
+        const newQty = item.quantity + delta;
+        return newQty > 0 ? { ...item, quantity: newQty } : null;
+      }
+      return item;
+    }).filter(Boolean));
+  };
+
+  const cartSubtotal = useMemo(() => cart.reduce((acc, item) => acc + (item.price * item.quantity), 0), [cart]);
+  const currentStoreFee = cart.length > 0 ? (stores.find(s => s.id === cart[0].storeId)?.fee || 4.50) : 0;
+  const cartTotal = Math.max(0, cartSubtotal + currentStoreFee - appliedDiscount);
+
+  const applyCoupon = () => {
+    if (couponCode.toUpperCase() === 'ZERO10') {
+      setAppliedDiscount(10.00);
+      showToast('Cupom ZERO10 aplicado! R$ 10,00 de desconto.');
+    } else {
+      showToast('Cupom inválido ou expirado.', 'error');
+    }
+  };
+
+  const handleCheckout = () => {
+    if (cart.length === 0) return;
+    const newOrder = {
+      id: `ZM-${Math.floor(1000 + Math.random() * 9000)}`,
+      customerName: currentUser.name,
+      phone: '(51) 99123-4455',
+      storeId: cart[0].storeId,
+      storeName: cart[0].storeName,
+      items: [...cart],
+      total: cartTotal,
+      deliveryFee: currentStoreFee,
+      status: 'PENDENTE',
+      courierId: null,
+      courierName: 'Aguardando atribuição...',
+      deliveryAddress: 'Rua São José, 140 - Guaíba - RS',
+      createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+    setOrders([newOrder, ...orders]);
+    setCart([]);
+    setIsCartOpen(false);
+    showToast(`Pedido ${newOrder.id} realizado com sucesso! Acompanhe o status.`);
+    setActivePortal('customer');
+  };
+
+  // Interactive AI Assist reply generator
+  const handleAiSendMessage = () => {
+    if (!aiChatInput.trim()) return;
+    const userMsg = { sender: 'user', text: aiChatInput };
+    setAiChatMessages(prev => [...prev, userMsg]);
+    setAiChatInput('');
+
+    setTimeout(() => {
+      let aiReply = "Compreendi sua solicitação. Estou checando os servidores do ZEROMINUTO na região de Guaíba e Eldorado do Sul...";
+      const query = aiChatInput.toLowerCase();
+
+      if (query.includes('atraso') || query.includes('demorando') || query.includes('pedido')) {
+        aiReply = "Localizei seu pedido ativo ZM-9842. O estabelecimento Guaíba Burger Club já finalizou o preparo. O entregador Mateus está a 1.2 km de distância e deve chegar em aproximadamente 8 minutos.";
+      } else if (query.includes('entregador') || query.includes('trabalhar') || query.includes('cadastro')) {
+        aiReply = "Para se cadastrar como entregador em Guaíba ou Eldorado do Sul, você precisará de CNH válida, documento do veículo (moto ou carro) e chave Pix cadastrada. Seu cadastro é analisado em até 24 horas úteis.";
+      } else if (query.includes('cancelar')) {
+        aiReply = "Cancelamentos são permitidos de forma automática caso o estabelecimento ainda não tenha aceito o pedido. Se o pedido já estiver em preparo, precisaremos validar o reembolso parcial.";
+      } else if (query.includes('emergência') || query.includes('acidente')) {
+        aiReply = "🚨 PROTOCOLO DE EMERGÊNCIA ATIVADO. Se você estiver em situação de risco, priorize sua segurança imediata e contate o SAMU (192) ou Brigada Militar (190). Nossa central foi acionada para pausar seu pedido atual.";
+      }
+
+      setAiChatMessages(prev => [...prev, { sender: 'ai', text: aiReply }]);
+    }, 800);
+  };
+
+  // Filtered stores
+  const filteredStores = stores.filter(store => {
+    const matchesCity = store.city === selectedCity;
+    const matchesCategory = selectedCategory === 'Todas' || store.category === selectedCategory;
+    const matchesSearch = store.name.toLowerCase().includes(searchQuery.toLowerCase()) || store.description.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCity && matchesCategory && matchesSearch;
+  });
+
+  return (
+    <div className="min-h-screen bg-[#0A0A0A] text-white font-sans antialiased selection:bg-[#E50914] selection:text-white flex flex-col">
+      {/* Toast Popup Notification */}
+      {toast && (
+        <div className={`fixed top-4 right-4 z-50 px-5 py-3 rounded-xl shadow-2xl flex items-center space-x-3 border text-sm font-medium animate-bounce ${
+          toast.type === 'error' ? 'bg-red-950 border-red-800 text-red-200' : 'bg-neutral-900 border-emerald-800 text-emerald-300'
+        }`}>
+          {toast.type === 'error' ? <AlertTriangle className="w-5 h-5 text-red-500" /> : <CheckCircle2 className="w-5 h-5 text-emerald-400" />}
+          <span>{toast.msg}</span>
+        </div>
+      )}
+
+      {/* TOP GLOBAL ROLE SWITCHER BAR */}
+      <div className="bg-[#141414] border-b border-neutral-800 py-2 px-4 text-xs">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center space-x-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span className="text-neutral-400">Plataforma Operacional Ativa em:</span>
+            <div className="inline-flex rounded-lg bg-[#0A0A0A] p-0.5 border border-neutral-800">
+              {['Guaíba', 'Eldorado do Sul'].map(city => (
+                <button
+                  key={city}
+                  onClick={() => setSelectedCity(city)}
+                  className={`px-3 py-1 rounded-md transition font-semibold ${selectedCity === city ? 'bg-[#E50914] text-white shadow-md' : 'text-neutral-400 hover:text-white'}`}
+                >
+                  {city}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center space-x-1 overflow-x-auto py-1">
+            <span className="text-neutral-500 font-semibold mr-1">Alternar Visão:</span>
+            {[
+              { id: 'customer', label: 'Cliente', icon: User },
+              { id: 'store', label: 'Painel Loja', icon: Store },
+              { id: 'courier', label: 'App Entregador', icon: Bike },
+              { id: 'admin', label: 'Super Admin', icon: ShieldCheck },
+              { id: 'support', label: 'Central IA', icon: Headphones },
+              { id: 'profile', label: 'Vitrine/Perfil', icon: ExternalLink }
+            ].map(portal => {
+              const IconComponent = portal.icon;
+              return (
+                <button
+                  key={portal.id}
+                  onClick={() => setActivePortal(portal.id)}
+                  className={`px-3 py-1.5 rounded-lg flex items-center space-x-1.5 font-medium transition ${
+                    activePortal === portal.id
+                      ? 'bg-neutral-800 text-white border border-neutral-700 shadow'
+                      : 'text-neutral-400 hover:bg-neutral-900 hover:text-neutral-200'
+                  }`}
+                >
+                  <IconComponent className={`w-3.5 h-3.5 ${activePortal === portal.id ? 'text-[#E50914]' : ''}`} />
+                  <span>{portal.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* MAIN NAVBAR */}
+      <header className="sticky top-0 z-40 bg-[#0A0A0A]/95 backdrop-blur-md border-b border-neutral-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+          {/* Logo & Slogan */}
+          <div className="flex items-center space-x-3 cursor-pointer" onClick={() => setActivePortal('customer')}>
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#E50914] to-[#FF3030] flex items-center justify-center font-black text-xl text-white shadow-lg shadow-red-900/40">
+              ZM
+            </div>
+            <div>
+              <span className="font-extrabold text-2xl tracking-wider text-white">
+                ZERO<span className="text-[#E50914]">MINUTO</span>
+              </span>
+              <p className="text-[10px] text-neutral-400 hidden sm:block tracking-wide">
+                Seu pedido. Sua cidade. Em minutos.
+              </p>
+            </div>
+          </div>
+
+          {/* Search bar (Customer Portal) */}
+          {activePortal === 'customer' && (
+            <div className="flex-1 max-w-md hidden md:flex items-center bg-[#141414] border border-neutral-800 rounded-xl px-3.5 py-2 focus-within:border-[#E50914] transition">
+              <Search className="w-4 h-4 text-neutral-400 mr-2" />
+              <input
+                type="text"
+                placeholder={`Buscar pratos, lojas em ${selectedCity}...`}
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                className="bg-transparent border-none outline-none text-sm w-full text-white placeholder-neutral-500"
+              />
+              {searchQuery && (
+                <X className="w-4 h-4 text-neutral-400 cursor-pointer hover:text-white" onClick={() => setSearchQuery('')} />
+              )}
+            </div>
+          )}
+
+          {/* User actions */}
+          <div className="flex items-center space-x-3">
+            <button
+              onClick={() => setParticularModal(true)}
+              className="hidden lg:flex items-center space-x-2 bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl border border-neutral-700 transition"
+            >
+              <Package className="w-4 h-4 text-[#FF3030]" />
+              <span>Enviar Encomenda</span>
+            </button>
+
+            {/* Cart Button */}
+            <button
+              onClick={() => setIsCartOpen(true)}
+              className="relative bg-[#141414] hover:bg-neutral-800 border border-neutral-800 p-2.5 rounded-xl transition flex items-center justify-center"
+            >
+              <ShoppingBag className="w-5 h-5 text-white" />
+              {cart.length > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 bg-[#E50914] text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center animate-pulse">
+                  {cart.reduce((a, b) => a + b.quantity, 0)}
+                </span>
+              )}
+            </button>
+
+            {/* Auth / Profile Modal trigger */}
+            <button
+              onClick={() => setAuthModal(true)}
+              className="bg-gradient-to-r from-[#E50914] to-[#FF3030] hover:opacity-90 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg transition flex items-center space-x-2"
+            >
+              <User className="w-4 h-4" />
+              <span className="hidden sm:inline">{currentUser.name.split(' ')[0]}</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* DYNAMIC CONTENT AREA BASED ON PORTAL */}
+      <main className="flex-1">
+        {activePortal === 'customer' && (
+          <CustomerPortalView
+            selectedCity={selectedCity}
+            stores={filteredStores}
+            categories={CATEGORIES}
+            selectedCategory={selectedCategory}
+            setSelectedCategory={setSelectedCategory}
+            viewMode={viewMode}
+            setViewMode={setViewMode}
+            onOpenStore={setActiveStoreModal}
+            orders={orders}
+            onOpenParticular={() => setParticularModal(true)}
+          />
+        )}
+
+        {activePortal === 'store' && (
+          <StoreDashboardView
+            orders={orders}
+            setOrders={setOrders}
+            stores={stores}
+            setStores={setStores}
+            showToast={showToast}
+          />
+        )}
+
+        {activePortal === 'courier' && (
+          <CourierAppView
+            orders={orders}
+            setOrders={setOrders}
+            showToast={showToast}
+            onTriggerSupport={() => setIsSupportChatOpen(true)}
+          />
+        )}
+
+        {activePortal === 'admin' && (
+          <SuperAdminPanelView
+            stores={stores}
+            orders={orders}
+            supportTickets={supportTickets}
+            showToast={showToast}
+          />
+        )}
+
+        {activePortal === 'support' && (
+          <AiSupportCenterFullView
+            aiMessages={aiChatMessages}
+            setAiMessages={setAiChatMessages}
+            inputMsg={aiChatInput}
+            setInputMsg={setAiChatInput}
+            onSend={handleAiSendMessage}
+            tickets={supportTickets}
+          />
+        )}
+
+        {activePortal === 'profile' && (
+          <ProfilesShowcaseView store={stores[0]} currentUser={currentUser} />
+        )}
+      </main>
+
+      {/* FLOATING AI SUPPORT CHAT WIDGET (Accessible Anywhere) */}
+      <div className="fixed bottom-6 right-6 z-40">
+        {!isSupportChatOpen ? (
+          <button
+            onClick={() => setIsSupportChatOpen(true)}
+            className="bg-gradient-to-r from-[#E50914] to-[#FF3030] text-white p-3.5 rounded-2xl shadow-2xl flex items-center space-x-2 border border-red-500/30 hover:scale-105 transition group"
+          >
+            <Sparkles className="w-5 h-5 text-yellow-300 animate-spin" />
+            <span className="font-bold text-sm">ZERO ASSISTENTE</span>
+          </button>
+        ) : (
+          <div className="w-80 sm:w-96 bg-[#141414] border border-neutral-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden max-h-[500px]">
+            {/* Header */}
+            <div className="bg-gradient-to-r from-[#E50914] to-neutral-900 p-3.5 flex items-center justify-between border-b border-neutral-800">
+              <div className="flex items-center space-x-2">
+                <div className="w-8 h-8 rounded-lg bg-black flex items-center justify-center font-bold text-xs text-[#FF3030]">
+                  IA
+                </div>
+                <div>
+                  <h4 className="font-bold text-sm text-white leading-none">ZERO ASSISTENTE</h4>
+                  <span className="text-[10px] text-emerald-400 flex items-center gap-1 mt-0.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Suporte 24h em Guaíba/Eldorado
+                  </span>
+                </div>
+              </div>
+              <button onClick={() => setIsSupportChatOpen(false)} className="text-neutral-400 hover:text-white">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="p-3.5 flex-1 overflow-y-auto space-y-3 bg-[#0A0A0A] text-xs">
+              {aiChatMessages.map((msg, idx) => (
+                <div key={idx} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`max-w-[85%] p-3 rounded-xl ${
+                    msg.sender === 'user'
+                      ? 'bg-[#E50914] text-white rounded-tr-none'
+                      : 'bg-[#141414] border border-neutral-800 text-neutral-200 rounded-tl-none'
+                  }`}>
+                    {msg.text}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Actions Quick Tags */}
+            <div className="px-3 py-1.5 bg-[#141414] border-t border-neutral-800/60 flex space-x-1.5 overflow-x-auto text-[10px]">
+              <button onClick={() => setAiChatInput('Onde está meu pedido?')} className="bg-neutral-800 hover:bg-neutral-700 text-neutral-300 px-2.5 py-1 rounded-full whitespace-nowrap">
+                🚚 Status do Pedido
+              </button>
+              <button onClick={() => setAiChatInput('Preciso cancelar')} className="bg-neutral-800 hover:bg-neutral-700 text-neutral-300 px-2.5 py-1 rounded-full whitespace-nowrap">
+                ❌ Cancelamento
+              </button>
+              <button onClick={() => setAiChatInput('Emergência de entrega')} className="bg-red-950/60 text-red-300 border border-red-800/50 px-2.5 py-1 rounded-full whitespace-nowrap">
+                🚨 Emergência
+              </button>
+            </div>
+
+            {/* Input */}
+            <div className="p-2.5 bg-[#141414] border-t border-neutral-800 flex items-center space-x-2">
+              <input
+                type="text"
+                placeholder="Pergunte à IA do Zerominuto..."
+                value={aiChatInput}
+                onChange={e => setAiChatInput(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && handleAiSendMessage()}
+                className="flex-1 bg-[#0A0A0A] border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#E50914]"
+              />
+              <button onClick={handleAiSendMessage} className="bg-[#E50914] hover:bg-red-700 text-white p-2 rounded-xl">
+                <Send className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* STORE DETAILS MODAL WITH MENU */}
+      {activeStoreModal && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+          <div className="bg-[#141414] border border-neutral-800 w-full max-w-4xl rounded-2xl overflow-hidden shadow-2xl relative my-auto">
+            <button
+              onClick={() => setActiveStoreModal(null)}
+              className="absolute top-4 right-4 z-10 bg-black/60 hover:bg-black text-white p-2 rounded-full border border-neutral-700"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            {/* Store Banner & Header */}
+            <div className="relative h-48 sm:h-64 w-full">
+              <img src={activeStoreModal.banner} alt={activeStoreModal.name} className="w-full h-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-transparent to-black/40"></div>
+              <div className="absolute bottom-4 left-6 flex items-end space-x-4">
+                <img src={activeStoreModal.image} alt={activeStoreModal.name} className="w-20 h-20 rounded-2xl border-2 border-[#E50914] object-cover shadow-xl" />
+                <div>
+                  <div className="flex items-center space-x-2">
+                    <span className="text-xs bg-[#E50914] text-white px-2 py-0.5 rounded-md font-bold">{activeStoreModal.category}</span>
+                    <span className="text-xs text-neutral-300 font-semibold">{activeStoreModal.city}</span>
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-white">{activeStoreModal.name}</h2>
+                </div>
+              </div>
+            </div>
+
+            {/* Store Stats */}
+            <div className="px-6 py-4 border-b border-neutral-800/80 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm">
+              <div className="flex items-center space-x-4 text-neutral-300">
+                <span className="flex items-center text-yellow-400 font-bold">
+                  <Star className="w-4 h-4 fill-yellow-400 mr-1" /> {activeStoreModal.rating} ({activeStoreModal.reviewsCount})
+                </span>
+                <span className="flex items-center">
+                  <Clock className="w-4 h-4 text-neutral-400 mr-1" /> {activeStoreModal.deliveryTime}
+                </span>
+                <span className="flex items-center text-emerald-400 font-semibold">
+                  Entrega: R$ {activeStoreModal.fee.toFixed(2)}
+                </span>
+              </div>
+              <p className="text-neutral-400 text-xs max-w-md">{activeStoreModal.description}</p>
+            </div>
+
+            {/* Store Products List */}
+            <div className="p-6 max-h-[450px] overflow-y-auto space-y-4">
+              <h3 className="font-bold text-lg text-white border-l-4 border-[#E50914] pl-3">Cardápio Principal</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {activeStoreModal.products.map(prod => (
+                  <div
+                    key={prod.id}
+                    className="bg-[#0A0A0A] border border-neutral-800 rounded-xl p-3.5 flex space-x-3.5 hover:border-neutral-700 transition"
+                  >
+                    <img src={prod.image} alt={prod.name} className="w-24 h-24 rounded-lg object-cover" />
+                    <div className="flex-1 flex flex-col justify-between">
+                      <div>
+                        {prod.tag && <span className="text-[10px] bg-red-950 text-red-400 border border-red-800 px-2 py-0.5 rounded font-bold">{prod.tag}</span>}
+                        <h4 className="font-bold text-sm text-white mt-1">{prod.name}</h4>
+                        <p className="text-xs text-neutral-400 line-clamp-2 mt-0.5">{prod.desc}</p>
+                      </div>
+                      <div className="flex items-center justify-between mt-2">
+                        <span className="font-bold text-sm text-emerald-400">R$ {prod.price.toFixed(2)}</span>
+                        <button
+                          onClick={() => addToCart(prod, activeStoreModal)}
+                          className="bg-[#E50914] hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Adicionar</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CART DRAWER */}
+      {isCartOpen && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-end">
+          <div className="bg-[#141414] border-l border-neutral-800 w-full max-w-md h-full flex flex-col p-6 shadow-2xl animate-in slide-in-from-right">
+            <div className="flex items-center justify-between border-b border-neutral-800 pb-4">
+              <div className="flex items-center space-x-2">
+                <ShoppingBag className="w-5 h-5 text-[#E50914]" />
+                <h3 className="font-bold text-lg text-white">Seu Carrinho ZEROMINUTO</h3>
+              </div>
+              <button onClick={() => setIsCartOpen(false)} className="text-neutral-400 hover:text-white">
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            {cart.length === 0 ? (
+              <div className="flex-1 flex flex-col items-center justify-center text-center p-6 text-neutral-500">
+                <ShoppingBag className="w-16 h-16 mb-4 stroke-1 text-neutral-700" />
+                <p className="font-semibold text-base">Seu carrinho está vazio</p>
+                <p className="text-xs mt-1">Explore os estabelecimentos em Guaíba e Eldorado do Sul.</p>
+              </div>
+            ) : (
+              <>
+                {/* Store Name Header */}
+                <div className="py-3 border-b border-neutral-800/60 text-xs text-neutral-400">
+                  Pedido em: <span className="font-bold text-white">{cart[0]?.storeName}</span>
+                </div>
+
+                {/* Items */}
+                <div className="flex-1 overflow-y-auto py-4 space-y-3">
+                  {cart.map(item => (
+                    <div key={item.id} className="bg-[#0A0A0A] border border-neutral-800 p-3 rounded-xl flex items-center justify-between">
+                      <div className="flex-1 pr-2">
+                        <h5 className="font-semibold text-sm text-white">{item.name}</h5>
+                        <p className="text-xs text-emerald-400 font-bold mt-0.5">R$ {(item.price * item.quantity).toFixed(2)}</p>
+                      </div>
+                      <div className="flex items-center space-x-2 bg-neutral-900 border border-neutral-800 rounded-lg p-1">
+                        <button onClick={() => updateCartQty(item.id, -1)} className="text-neutral-400 hover:text-white p-1">
+                          <Minus className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="text-xs font-bold w-5 text-center">{item.quantity}</span>
+                        <button onClick={() => updateCartQty(item.id, 1)} className="text-neutral-400 hover:text-white p-1">
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+
+                  {/* Cupom Section */}
+                  <div className="mt-4 pt-4 border-t border-neutral-800 space-y-2">
+                    <label className="text-xs font-semibold text-neutral-400">Cupom de Desconto</label>
+                    <div className="flex space-x-2">
+                      <input
+                        type="text"
+                        placeholder="Ex: ZERO10"
+                        value={couponCode}
+                        onChange={e => setCouponCode(e.target.value)}
+                        className="flex-1 bg-[#0A0A0A] border border-neutral-800 rounded-xl px-3 py-2 text-xs outline-none uppercase"
+                      />
+                      <button onClick={applyCoupon} className="bg-neutral-800 hover:bg-neutral-700 text-xs font-semibold px-4 py-2 rounded-xl">
+                        Aplicar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Summary & Checkout */}
+                <div className="border-t border-neutral-800 pt-4 space-y-2.5 text-xs">
+                  <div className="flex justify-between text-neutral-400">
+                    <span>Subtotal</span>
+                    <span>R$ {cartSubtotal.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between text-neutral-400">
+                    <span>Taxa de Entrega ({selectedCity})</span>
+                    <span>R$ {currentStoreFee.toFixed(2)}</span>
+                  </div>
+                  {appliedDiscount > 0 && (
+                    <div className="flex justify-between text-emerald-400 font-semibold">
+                      <span>Desconto Cupom</span>
+                      <span>- R$ {appliedDiscount.toFixed(2)}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-base font-extrabold text-white pt-2 border-t border-neutral-800">
+                    <span>Total</span>
+                    <span className="text-emerald-400">R$ {cartTotal.toFixed(2)}</span>
+                  </div>
+
+                  <button
+                    onClick={handleCheckout}
+                    className="w-full mt-4 bg-gradient-to-r from-[#E50914] to-[#FF3030] hover:opacity-90 text-white font-bold py-3.5 rounded-xl shadow-lg transition flex items-center justify-center space-x-2"
+                  >
+                    <span>Confirmar Pedido ZEROMINUTO</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* PARTICULAR DELIVERIES MODAL ("ENTREGAS PARTICULARES") */}
+      {particularModal && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#141414] border border-neutral-800 w-full max-w-lg rounded-2xl p-6 relative shadow-2xl">
+            <button onClick={() => setParticularModal(false)} className="absolute top-4 right-4 text-neutral-400 hover:text-white">
+              <X className="w-5 h-5" />
+            </button>
+            <div className="flex items-center space-x-2 mb-1">
+              <Package className="w-6 h-6 text-[#E50914]" />
+              <h3 className="font-extrabold text-xl text-white">Entregas Particulares</h3>
+            </div>
+            <p className="text-xs text-neutral-400 mb-6">Solicite motoboy ou motorista para retirar objetos, documentos e compras locais.</p>
+
+            <div className="space-y-4 text-xs">
+              <div>
+                <label className="block text-neutral-400 mb-1 font-medium">Ponto de Retirada</label>
+                <input
+                  type="text"
+                  value={particularForm.pickup}
+                  onChange={e => setParticularForm({ ...particularForm, pickup: e.target.value })}
+                  className="w-full bg-[#0A0A0A] border border-neutral-800 rounded-xl px-3 py-2.5 text-white outline-none focus:border-[#E50914]"
+                />
+              </div>
+              <div>
+                <label className="block text-neutral-400 mb-1 font-medium">Ponto de Entrega</label>
+                <input
+                  type="text"
+                  value={particularForm.dropoff}
+                  onChange={e => setParticularForm({ ...particularForm, dropoff: e.target.value })}
+                  className="w-full bg-[#0A0A0A] border border-neutral-800 rounded-xl px-3 py-2.5 text-white outline-none focus:border-[#E50914]"
+                />
+              </div>
+              <div>
+                <label className="block text-neutral-400 mb-1 font-medium">Descrição do Pacote</label>
+                <textarea
+                  rows={2}
+                  value={particularForm.desc}
+                  onChange={e => setParticularForm({ ...particularForm, desc: e.target.value })}
+                  className="w-full bg-[#0A0A0A] border border-neutral-800 rounded-xl px-3 py-2 text-white outline-none focus:border-[#E50914]"
+                />
+              </div>
+              <div>
+                <label className="block text-neutral-400 mb-1 font-medium">Modalidade Recomendada</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {['Motoboy', 'Bicicleta', 'Carro/Utilitário'].map(v => (
+                    <button
+                      key={v}
+                      onClick={() => setParticularForm({ ...particularForm, vehicle: v })}
+                      className={`p-2.5 rounded-xl border font-bold text-center transition ${
+                        particularForm.vehicle === v
+                          ? 'bg-[#E50914] border-[#E50914] text-white'
+                          : 'bg-[#0A0A0A] border-neutral-800 text-neutral-400 hover:text-white'
+                      }`}
+                    >
+                      {v}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Instant Price Calculator */}
+              <div className="bg-[#0A0A0A] border border-neutral-800 p-4 rounded-xl flex items-center justify-between">
+                <div>
+                  <span className="text-neutral-400 block text-[11px]">Estimativa de Distância: ~6.4 km</span>
+                  <span className="text-white font-extrabold text-base">Valor da Corrida Direct</span>
+                </div>
+                <span className="text-xl font-extrabold text-emerald-400">R$ 14,50</span>
+              </div>
+
+              <button
+                onClick={() => {
+                  setParticularModal(false);
+                  showToast('Solicitação de entrega particular enviada! Buscando entregador próximo em ' + selectedCity);
+                }}
+                className="w-full bg-gradient-to-r from-[#E50914] to-[#FF3030] text-white font-bold py-3 rounded-xl shadow-lg hover:opacity-90 transition"
+              >
+                Chamar Entregador ZEROMINUTO
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* AUTH SIMULATION MODAL */}
+      {authModal && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#141414] border border-neutral-800 w-full max-w-md rounded-2xl p-6 relative shadow-2xl">
+            <button onClick={() => setAuthModal(false)} className="absolute top-4 right-4 text-neutral-400 hover:text-white">
+              <X className="w-5 h-5" />
+            </button>
+
+            <h3 className="font-extrabold text-xl text-white mb-1">Acessar a Plataforma</h3>
+            <p className="text-xs text-neutral-400 mb-4">Escolha seu tipo de perfil para autenticação ou cadastro.</p>
+
+            {/* Role Tab selection */}
+            <div className="flex bg-[#0A0A0A] p-1 rounded-xl border border-neutral-800 mb-4 text-xs">
+              {[
+                { id: 'customer', label: 'Cliente' },
+                { id: 'courier', label: 'Entregador' },
+                { id: 'establishment', label: 'Comércio' }
+              ].map(role => (
+                <button
+                  key={role.id}
+                  onClick={() => setUserRoleToRegister(role.id)}
+                  className={`flex-1 py-2 rounded-lg font-bold transition ${
+                    userRoleToRegister === role.id ? 'bg-[#E50914] text-white' : 'text-neutral-400 hover:text-white'
+                  }`}
+                >
+                  {role.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block text-neutral-400 mb-1">Nome Completo</label>
+                <input type="text" defaultValue={currentUser.name} className="w-full bg-[#0A0A0A] border border-neutral-800 rounded-xl px-3 py-2 text-white outline-none" />
+              </div>
+              <div>
+                <label className="block text-neutral-400 mb-1">E-mail</label>
+                <input type="email" defaultValue={currentUser.email} className="w-full bg-[#0A0A0A] border border-neutral-800 rounded-xl px-3 py-2 text-white outline-none" />
+              </div>
+              {userRoleToRegister === 'courier' && (
+                <div>
+                  <label className="block text-neutral-400 mb-1">Veículo de Transporte</label>
+                  <select className="w-full bg-[#0A0A0A] border border-neutral-800 rounded-xl px-3 py-2 text-white outline-none">
+                    <option>Motocicleta</option>
+                    <option>Bicicleta</option>
+                    <option>Carro</option>
+                  </select>
+                </div>
+              )}
+              {userRoleToRegister === 'establishment' && (
+                <div>
+                  <label className="block text-neutral-400 mb-1">Nome do Estabelecimento / CNPJ</label>
+                  <input type="text" placeholder="Ex: Padaria Central ZM" className="w-full bg-[#0A0A0A] border border-neutral-800 rounded-xl px-3 py-2 text-white outline-none" />
+                </div>
+              )}
+
+              <button
+                onClick={() => {
+                  setCurrentUser({ ...currentUser, role: userRoleToRegister });
+                  setAuthModal(false);
+                  showToast(`Autenticado com sucesso como ${userRoleToRegister.toUpperCase()}!`);
+                }}
+                className="w-full bg-gradient-to-r from-[#E50914] to-[#FF3030] text-white font-bold py-3 rounded-xl mt-4 shadow-lg hover:opacity-90"
+              >
+                Entrar / Cadastrar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// =========================================================================
+// PORTAL 1: CUSTOMER VIEW (Discovery, Map Simulation, Store List & Orders)
+// =========================================================================
+function CustomerPortalView({ selectedCity, stores, categories, selectedCategory, setSelectedCategory, viewMode, setViewMode, onOpenStore, orders, onOpenParticular }) {
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-8">
+      {/* Hero Banner Section */}
+      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-[#141414] via-black to-[#141414] border border-neutral-800 p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="space-y-4 max-w-xl">
+          <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-red-950/80 border border-red-800 text-red-300 text-xs font-bold">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Delivery em {selectedCity} - RS</span>
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight text-white">
+            Seu pedido. Sua cidade. <span className="text-[#E50914]">Em minutos.</span>
+          </h1>
+          <p className="text-neutral-400 text-sm sm:text-base">
+            Conectamos você aos melhores restaurantes, padarias, farmácias e serviços de entrega rápida em Guaíba e Eldorado do Sul.
+          </p>
+          <div className="flex flex-wrap gap-3 pt-2">
+            <button onClick={() => setSelectedCategory('Hamburguerias')} className="bg-[#E50914] hover:bg-red-700 text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-lg transition">
+              Pedir Comida Agora
+            </button>
+            <button onClick={onOpenParticular} className="bg-neutral-800 hover:bg-neutral-700 text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-xl border border-neutral-700 transition flex items-center space-x-2">
+              <Package className="w-4 h-4 text-[#FF3030]" />
+              <span>Entregas Particulares</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Dynamic Graphic */}
+        <div className="relative w-full md:w-72 h-48 rounded-2xl overflow-hidden border border-neutral-800 shadow-2xl flex items-center justify-center bg-neutral-900 group">
+          <img src="https://images.unsplash.com/photo-1526367790999-0150786686a2?w=600&auto=format&fit=crop&q=80" alt="Delivery Hero" className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition duration-500" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+          <div className="absolute bottom-4 left-4 right-4 bg-black/80 backdrop-blur-md p-3 rounded-xl border border-neutral-800 text-center">
+            <span className="text-xs font-bold text-emerald-400 flex items-center justify-center gap-1">
+              <Clock className="w-3.5 h-3.5" /> Tempo médio: 24 minutos
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Categories Carousel / Buttons */}
+      <div className="space-y-3">
+        <h3 className="text-sm font-bold text-neutral-400 uppercase tracking-wider">Categorias de Estabelecimento</h3>
+        <div className="flex items-center space-x-3 overflow-x-auto pb-2 scrollbar-none">
+          {categories.map(cat => (
+            <button
+              key={cat.name}
+              onClick={() => setSelectedCategory(cat.name)}
+              className={`flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition whitespace-nowrap border ${
+                selectedCategory === cat.name
+                  ? 'bg-[#E50914] border-[#E50914] text-white shadow-lg shadow-red-900/30'
+                  : 'bg-[#141414] border-neutral-800 text-neutral-300 hover:border-neutral-700'
+              }`}
+            >
+              <span>{cat.icon}</span>
+              <span>{cat.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Mode Switcher Header (List vs Interactive Dark Map) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-800 pb-4">
+        <div>
+          <h2 className="text-xl font-black text-white">Estabelecimentos em {selectedCity}</h2>
+          <p className="text-xs text-neutral-400">{stores.length} lojas disponíveis na sua região agora</p>
+        </div>
+
+        <div className="flex items-center space-x-2 bg-[#141414] p-1 rounded-xl border border-neutral-800 self-start">
+          <button
+            onClick={() => setViewMode('list')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition ${
+              viewMode === 'list' ? 'bg-[#E50914] text-white' : 'text-neutral-400 hover:text-white'
+            }`}
+          >
+            <List className="w-4 h-4" />
+            <span>Lista</span>
+          </button>
+          <button
+            onClick={() => setViewMode('map')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition ${
+              viewMode === 'map' ? 'bg-[#E50914] text-white' : 'text-neutral-400 hover:text-white'
+            }`}
+          >
+            <Map className="w-4 h-4" />
+            <span>Mapa Interativo</span>
+          </button>
+        </div>
+      </div>
+
+      {/* LIST OR MAP DISPLAY */}
+      {viewMode === 'list' ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {stores.map(store => (
+            <div
+              key={store.id}
+              onClick={() => onOpenStore(store)}
+              className="bg-[#141414] border border-neutral-800 hover:border-neutral-700 rounded-2xl overflow-hidden shadow-lg transition duration-300 cursor-pointer group flex flex-col justify-between"
+            >
+              <div>
+                <div className="relative h-44 w-full overflow-hidden">
+                  <img src={store.image} alt={store.name} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                  <div className="absolute top-3 left-3 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-lg text-[11px] font-bold text-white border border-neutral-800">
+                    {store.category}
+                  </div>
+                  <div className={`absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[10px] font-bold ${
+                    store.isOpen ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-neutral-900 text-neutral-400 border border-neutral-800'
+                  }`}>
+                    {store.isOpen ? 'ABERTO' : 'FECHADO'}
+                  </div>
+                </div>
+                <div className="p-4 space-y-2">
+                  <h3 className="font-extrabold text-base text-white group-hover:text-[#FF3030] transition">{store.name}</h3>
+                  <p className="text-xs text-neutral-400 line-clamp-1">{store.address}</p>
+                  <div className="flex items-center space-x-3 text-xs text-neutral-300 pt-1">
+                    <span className="flex items-center text-yellow-400 font-bold">
+                      <Star className="w-3.5 h-3.5 fill-yellow-400 mr-1" /> {store.rating}
+                    </span>
+                    <span>•</span>
+                    <span className="flex items-center text-neutral-400">
+                      <Clock className="w-3.5 h-3.5 mr-1" /> {store.deliveryTime}
+                    </span>
+                    <span>•</span>
+                    <span className="text-emerald-400 font-semibold">R$ {store.fee.toFixed(2)}</span>
+                  </div>
+                </div>
+              </div>
+              <div className="p-4 pt-0">
+                <button className="w-full bg-neutral-900 hover:bg-[#E50914] text-neutral-200 hover:text-white py-2 rounded-xl text-xs font-bold transition border border-neutral-800">
+                  Ver Cardápio
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        /* INTERACTIVE MAP ENGINE SIMULATION */
+        <div className="bg-[#141414] border border-neutral-800 rounded-3xl p-4 sm:p-6 space-y-4">
+          <div className="flex justify-between items-center text-xs">
+            <span className="text-neutral-400">Mapa Georreferenciado do ZEROMINUTO - {selectedCity}/RS</span>
+            <span className="text-emerald-400 font-bold flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Sinal GPS Ativo
+            </span>
+          </div>
+
+          <div className="relative w-full h-[450px] bg-[#0A0A0A] rounded-2xl border border-neutral-800 overflow-hidden flex items-center justify-center">
+            {/* Dark Map Vector Overlay */}
+            <div className="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+
+            {/* Map Roads Simulation Lines */}
+            <svg className="absolute inset-0 w-full h-full stroke-neutral-800" strokeWidth="2">
+              <line x1="0" y1="100" x2="100%" y2="100" />
+              <line x1="0" y1="280" x2="100%" y2="280" />
+              <line x1="30%" y1="0" x2="30%" y2="100%" />
+              <line x1="70%" y1="0" x2="70%" y2="100%" />
+            </svg>
+
+            {/* Store Pins on Map */}
+            {stores.map(store => (
+              <div
+                key={store.id}
+                onClick={() => onOpenStore(store)}
+                style={{ left: `${store.coords.x}%`, top: `${store.coords.y}%` }}
+                className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer group z-20"
+              >
+                <div className="relative flex flex-col items-center">
+                  {/* Tooltip Card on Hover */}
+                  <div className="hidden group-hover:flex flex-col bg-black border border-neutral-700 p-2 rounded-xl shadow-2xl text-[11px] w-40 text-center mb-1">
+                    <span className="font-bold text-white">{store.name}</span>
+                    <span className="text-emerald-400 font-semibold">{store.deliveryTime}</span>
+                  </div>
+                  <div className="w-9 h-9 rounded-full bg-[#E50914] border-2 border-white shadow-lg flex items-center justify-center font-bold text-white text-xs group-hover:scale-125 transition">
+                    <Store className="w-4 h-4" />
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            <div className="absolute bottom-4 right-4 bg-black/80 backdrop-blur-md border border-neutral-800 p-3 rounded-xl text-xs space-y-1">
+              <span className="font-bold text-white block">Legenda do Mapa:</span>
+              <span className="text-neutral-400 flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full bg-[#E50914]"></span> Estabelecimentos Parceiros
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ACTIVE ORDERS RECENT SECTION */}
+      {orders.length > 0 && (
+        <div className="bg-[#141414] border border-neutral-800 rounded-3xl p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-bold text-white flex items-center gap-2">
+              <Clock className="w-5 h-5 text-[#E50914]" /> Seus Pedidos Recentes
+            </h3>
+            <span className="text-xs text-neutral-400">Atualização em tempo real</span>
+          </div>
+
+          <div className="space-y-3">
+            {orders.map(ord => (
+              <div key={ord.id} className="bg-[#0A0A0A] border border-neutral-800 p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <div className="flex items-center space-x-2">
+                    <span className="font-extrabold text-white text-sm">{ord.id}</span>
+                    <span className="text-xs text-neutral-400 font-semibold">• {ord.storeName}</span>
+                  </div>
+                  <p className="text-xs text-neutral-400 mt-1">Endereço: {ord.deliveryAddress}</p>
+                  <p className="text-xs text-neutral-300 mt-0.5">Entregador: <span className="text-white font-semibold">{ord.courierName}</span></p>
+                </div>
+
+                <div className="flex items-center space-x-4">
+                  <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-950 text-amber-300 border border-amber-800">
+                    {ord.status.replace('_', ' ')}
+                  </span>
+                  <span className="font-extrabold text-sm text-emerald-400">R$ {ord.total.toFixed(2)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// =========================================================================
+// PORTAL 2: MERCHANT/STORE DASHBOARD (Orders, Catalog & Revenue)
+// =========================================================================
+function StoreDashboardView({ orders, setOrders, stores, setStores, showToast }) {
+  const currentStore = stores[0]; // Guaíba Burger Club
+  const [tab, setTab] = useState('orders'); // orders | catalog | finance
+  const [newProductName, setNewProductName] = useState('');
+  const [newProductPrice, setNewProductPrice] = useState('');
+
+  const updateOrderStatus = (orderId, newStatus) => {
+    setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
+    showToast(`Status do pedido ${orderId} alterado para ${newStatus.replace('_', ' ')}!`);
+  };
+
+  const handleAddProduct = () => {
+    if (!newProductName || !newProductPrice) return;
+    const newProd = {
+      id: `p-${Date.now()}`,
+      name: newProductName,
+      price: parseFloat(newProductPrice),
+      desc: 'Novo item adicionado ao cardápio da loja.',
+      image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&auto=format&fit=crop&q=80'
+    };
+    setStores(prev => prev.map(s => s.id === currentStore.id ? { ...s, products: [...s.products, newProd] } : s));
+    setNewProductName('');
+    setNewProductPrice('');
+    showToast('Produto adicionado ao cardápio com sucesso!');
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      {/* Store Operational Header */}
+      <div className="bg-[#141414] border border-neutral-800 rounded-3xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center space-x-4">
+          <img src={currentStore.image} alt={currentStore.name} className="w-16 h-16 rounded-2xl border-2 border-[#E50914] object-cover" />
+          <div>
+            <span className="text-xs text-neutral-400 font-semibold">{currentStore.city} • Painel do Comerciante</span>
+            <h1 className="text-2xl font-black text-white">{currentStore.name}</h1>
+          </div>
+        </div>
+
+        <div className="flex items-center space-x-3">
+          <button
+            onClick={() => {
+              setStores(prev => prev.map(s => s.id === currentStore.id ? { ...s, isOpen: !s.isOpen } : s));
+              showToast(`Status da loja alterado para ${!currentStore.isOpen ? 'ABERTO' : 'FECHADO'}`);
+            }}
+            className={`px-4 py-2.5 rounded-xl text-xs font-bold border transition ${
+              currentStore.isOpen ? 'bg-emerald-950 border-emerald-800 text-emerald-300' : 'bg-red-950 border-red-800 text-red-300'
+            }`}
+          >
+            {currentStore.isOpen ? 'LOJA ABERTA (RECEBENDO PEDIDOS)' : 'LOJA FECHADA'}
+          </button>
+        </div>
+      </div>
+
+      {/* Navigation Tabs */}
+      <div className="flex space-x-2 border-b border-neutral-800 pb-2 text-xs font-bold">
+        {[
+          { id: 'orders', label: 'Gestão de Pedidos em Tempo Real' },
+          { id: 'catalog', label: 'Cardápio & Produtos' },
+          { id: 'finance', label: 'Faturamento & Taxas ZM' }
+        ].map(t => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={`px-4 py-2 rounded-xl transition ${
+              tab === t.id ? 'bg-[#E50914] text-white' : 'text-neutral-400 hover:text-white bg-[#141414]'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* TAB 1: ORDERS */}
+      {tab === 'orders' && (
+        <div className="space-y-4">
+          <h3 className="font-bold text-white text-base">Fila de Pedidos Chegando</h3>
+          <div className="space-y-3">
+            {orders.map(ord => (
+              <div key={ord.id} className="bg-[#141414] border border-neutral-800 p-5 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center space-x-2">
+                    <span className="font-black text-white text-base">{ord.id}</span>
+                    <span className="text-xs text-neutral-400">Cliente: {ord.customerName} ({ord.phone})</span>
+                  </div>
+                  <p className="text-xs text-neutral-300">
+                    Itens: {ord.items.map(i => `${i.quantity}x ${i.name}`).join(', ')}
+                  </p>
+                  <p className="text-xs text-neutral-400">Endereço de Entrega: {ord.deliveryAddress}</p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-extrabold text-emerald-400 mr-2">R$ {ord.total.toFixed(2)}</span>
+                  {ord.status === 'PENDENTE' && (
+                    <button onClick={() => updateOrderStatus(ord.id, 'ACEITO')} className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">
+                      Aceitar Pedido
+                    </button>
+                  )}
+                  {ord.status === 'ACEITO' && (
+                    <button onClick={() => updateOrderStatus(ord.id, 'EM_PREPARO')} className="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">
+                      Iniciar Preparo
+                    </button>
+                  )}
+                  {ord.status === 'EM_PREPARO' && (
+                    <button onClick={() => updateOrderStatus(ord.id, 'AGUARDANDO_ENTREGADOR')} className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">
+                      Chamar Entregador ZM
+                    </button>
+                  )}
+                  <span className="text-xs bg-neutral-900 border border-neutral-800 px-3 py-1.5 rounded-lg text-neutral-300 font-bold">
+                    {ord.status}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: CATALOG */}
+      {tab === 'catalog' && (
+        <div className="space-y-6">
+          <div className="bg-[#141414] border border-neutral-800 p-5 rounded-2xl space-y-4">
+            <h4 className="font-bold text-white text-sm">Adicionar Novo Item ao Cardápio</h4>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input
+                type="text"
+                placeholder="Nome do produto"
+                value={newProductName}
+                onChange={e => setNewProductName(e.target.value)}
+                className="bg-[#0A0A0A] border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white outline-none"
+              />
+              <input
+                type="number"
+                placeholder="Preço (R$)"
+                value={newProductPrice}
+                onChange={e => setNewProductPrice(e.target.value)}
+                className="bg-[#0A0A0A] border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white outline-none"
+              />
+              <button onClick={handleAddProduct} className="bg-[#E50914] text-white font-bold text-xs py-2 rounded-xl">
+                Cadastrar Item
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {currentStore.products.map(p => (
+              <div key={p.id} className="bg-[#141414] border border-neutral-800 p-4 rounded-xl flex items-center justify-between">
+                <div>
+                  <h5 className="font-bold text-white text-sm">{p.name}</h5>
+                  <span className="text-xs text-emerald-400 font-bold">R$ {p.price.toFixed(2)}</span>
+                </div>
+                <button className="text-red-500 hover:text-red-400 p-2 text-xs font-bold">
+                  Remover
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: FINANCE */}
+      {tab === 'finance' && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="bg-[#141414] border border-neutral-800 p-6 rounded-2xl">
+            <span className="text-xs text-neutral-400">Vendas Brutas (Hoje)</span>
+            <h3 className="text-3xl font-black text-white mt-2">R$ 1.480,00</h3>
+          </div>
+          <div className="bg-[#141414] border border-neutral-800 p-6 rounded-2xl">
+            <span className="text-xs text-neutral-400">Comissão Plataforma ZEROMINUTO (8%)</span>
+            <h3 className="text-3xl font-black text-red-500 mt-2">R$ 118,40</h3>
+          </div>
+          <div className="bg-[#141414] border border-neutral-800 p-6 rounded-2xl">
+            <span className="text-xs text-neutral-400">Líquido a Receber via Pix</span>
+            <h3 className="text-3xl font-black text-emerald-400 mt-2">R$ 1.361,60</h3>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// =========================================================================
+// PORTAL 3: COURIER APP (Mobile-First Delivery Dispatch & Map Navigation)
+// =========================================================================
+function CourierAppView({ orders, setOrders, showToast, onTriggerSupport }) {
+  const [isOnline, setIsOnline] = useState(true);
+
+  const handleAcceptDelivery = (orderId) => {
+    setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: 'EM_TRANSITO', courierName: 'Você (Moto - Guaíba)' } : o));
+    showToast(`Entrega ${orderId} aceita! Navegando até o estabelecimento.`);
+  };
+
+  const handleFinishDelivery = (orderId) => {
+    setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: 'ENTREGUE' } : o));
+    showToast(`Entrega ${orderId} finalizada com sucesso! Ganhos adicionados.`);
+  };
+
+  return (
+    <div className="max-w-md mx-auto px-4 py-6 space-y-6">
+      {/* Courier Status Card */}
+      <div className="bg-[#141414] border border-neutral-800 p-5 rounded-3xl space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <div className="w-12 h-12 rounded-2xl bg-[#E50914] flex items-center justify-center text-white font-bold">
+              <Bike className="w-6 h-6" />
+            </div>
+            <div>
+              <h2 className="font-extrabold text-base text-white">Mateus Oliveira</h2>
+              <span className="text-xs text-neutral-400">Moto • Guaíba/Eldorado</span>
+            </div>
+          </div>
+
+          <button
+            onClick={() => setIsOnline(!isOnline)}
+            className={`px-4 py-2 rounded-xl text-xs font-bold border transition ${
+              isOnline ? 'bg-emerald-950 border-emerald-800 text-emerald-300' : 'bg-neutral-900 border-neutral-800 text-neutral-500'
+            }`}
+          >
+            {isOnline ? 'DISPONÍVEL' : 'OFFLINE'}
+          </button>
+        </div>
+
+        {/* Courier Earnings Summary */}
+        <div className="bg-[#0A0A0A] border border-neutral-800 p-3.5 rounded-2xl flex items-center justify-between text-xs">
+          <div>
+            <span className="text-neutral-400 block">Ganhos de Hoje (7 Corridas)</span>
+            <span className="text-lg font-black text-emerald-400">R$ 142,50</span>
+          </div>
+          <button onClick={onTriggerSupport} className="bg-red-950 text-red-300 border border-red-800 px-3 py-1.5 rounded-xl font-bold flex items-center gap-1">
+            <AlertTriangle className="w-3.5 h-3.5" /> Suporte Urgente
+          </button>
+        </div>
+      </div>
+
+      {/* Available Jobs Queue */}
+      <div className="space-y-4">
+        <h3 className="font-bold text-white text-sm uppercase tracking-wider">Entregas em Aberto na Região</h3>
+
+        {orders.filter(o => o.status === 'AGUARDANDO_ENTREGADOR' || o.status === 'EM_TRANSITO').map(job => (
+          <div key={job.id} className="bg-[#141414] border border-neutral-800 p-5 rounded-2xl space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="font-black text-white text-base">{job.id}</span>
+              <span className="text-xs text-emerald-400 font-extrabold">Taxa: R$ {job.deliveryFee.toFixed(2)}</span>
+            </div>
+
+            <div className="space-y-1.5 text-xs text-neutral-300 border-l-2 border-[#E50914] pl-3 py-1">
+              <p><strong className="text-white">Retirada:</strong> {job.storeName}</p>
+              <p><strong className="text-white">Entrega:</strong> {job.deliveryAddress}</p>
+            </div>
+
+            {job.status === 'AGUARDANDO_ENTREGADOR' && (
+              <button
+                onClick={() => handleAcceptDelivery(job.id)}
+                className="w-full bg-[#E50914] hover:bg-red-700 text-white font-bold py-3 rounded-xl text-xs transition"
+              >
+                Aceitar Corrida ZEROMINUTO
+              </button>
+            )}
+
+            {job.status === 'EM_TRANSITO' && (
+              <button
+                onClick={() => handleFinishDelivery(job.id)}
+                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-xs transition"
+              >
+                Confirmar Entrega ao Cliente
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// =========================================================================
+// PORTAL 4: SUPER ADMIN MASTER PANEL (Platform Controls & Financial Config)
+// =========================================================================
+function SuperAdminPanelView({ stores, orders, supportTickets, showToast }) {
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-8">
+      {/* Platform Global KPIs */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-[#141414] border border-neutral-800 p-5 rounded-2xl">
+          <span className="text-xs text-neutral-400 font-semibold">Volume Bruto Transacionado</span>
+          <h3 className="text-2xl font-black text-white mt-1">R$ 48.920,00</h3>
+        </div>
+        <div className="bg-[#141414] border border-neutral-800 p-5 rounded-2xl">
+          <span className="text-xs text-neutral-400 font-semibold">Receita da Plataforma</span>
+          <h3 className="text-2xl font-black text-emerald-400 mt-1">R$ 5.870,40</h3>
+        </div>
+        <div className="bg-[#141414] border border-neutral-800 p-5 rounded-2xl">
+          <span className="text-xs text-neutral-400 font-semibold">Estabelecimentos Ativos</span>
+          <h3 className="text-2xl font-black text-white mt-1">42 Lojas</h3>
+        </div>
+        <div className="bg-[#141414] border border-neutral-800 p-5 rounded-2xl">
+          <span className="text-xs text-neutral-400 font-semibold">Entregadores Aprovados</span>
+          <h3 className="text-2xl font-black text-white mt-1">86 Motoboys</h3>
+        </div>
+      </div>
+
+      {/* Store Approvals Management */}
+      <div className="bg-[#141414] border border-neutral-800 p-6 rounded-3xl space-y-4">
+        <h3 className="font-extrabold text-lg text-white">Solicitações de Cadastro de Parceiros</h3>
+        <div className="space-y-3">
+          {stores.map(st => (
+            <div key={st.id} className="bg-[#0A0A0A] border border-neutral-800 p-4 rounded-xl flex items-center justify-between">
+              <div>
+                <h4 className="font-bold text-white text-sm">{st.name}</h4>
+                <p className="text-xs text-neutral-400">{st.city} • CNPJ Validado</p>
+              </div>
+              <div className="flex space-x-2">
+                <button onClick={() => showToast(`Loja ${st.name} aprovada no sistema!`)} className="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+                  Aprovar
+                </button>
+                <button className="bg-neutral-800 text-neutral-400 text-xs font-bold px-3 py-1.5 rounded-lg">
+                  Suspender
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// =========================================================================
+// PORTAL 5: AI SUPPORT CENTER FULL VIEW ("ZERO ASSISTENTE")
+// =========================================================================
+function AiSupportCenterFullView({ aiMessages, setAiMessages, inputMsg, setInputMsg, onSend, tickets }) {
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <div className="bg-[#141414] border border-neutral-800 p-6 rounded-3xl space-y-2">
+        <span className="text-xs text-[#FF3030] font-bold uppercase tracking-widest">Atendimento Inteligente 24/7</span>
+        <h1 className="text-3xl font-black text-white">Central de Suporte ZEROMINUTO IA</h1>
+        <p className="text-neutral-400 text-xs sm:text-sm">Assistente autônomo conectado ao banco de dados em tempo real para Guaíba e Eldorado do Sul.</p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Active AI Chat Session */}
+        <div className="lg:col-span-2 bg-[#141414] border border-neutral-800 rounded-3xl p-5 flex flex-col h-[500px]">
+          <div className="flex-1 overflow-y-auto space-y-3 p-2 text-xs">
+            {aiMessages.map((m, i) => (
+              <div key={i} className={`flex ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div className={`max-w-[80%] p-3.5 rounded-2xl ${
+                  m.sender === 'user' ? 'bg-[#E50914] text-white' : 'bg-[#0A0A0A] border border-neutral-800 text-neutral-200'
+                }`}>
+                  {m.text}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="pt-4 border-t border-neutral-800 flex space-x-2">
+            <input
+              type="text"
+              placeholder="Digite sua dúvida ou relato de ocorrência..."
+              value={inputMsg}
+              onChange={e => setInputMsg(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && onSend()}
+              className="flex-1 bg-[#0A0A0A] border border-neutral-800 rounded-xl px-4 py-3 text-xs text-white outline-none"
+            />
+            <button onClick={onSend} className="bg-[#E50914] text-white px-6 py-3 rounded-xl font-bold text-xs">
+              Enviar
+            </button>
+          </div>
+        </div>
+
+        {/* Support Tickets Escalation Queue */}
+        <div className="bg-[#141414] border border-neutral-800 rounded-3xl p-5 space-y-4">
+          <h3 className="font-bold text-white text-sm">Ocorrências Escaladas para Humanos</h3>
+          {tickets.map(tk => (
+            <div key={tk.id} className="bg-[#0A0A0A] border border-neutral-800 p-3.5 rounded-xl space-y-2 text-xs">
+              <div className="flex justify-between items-center">
+                <span className="font-bold text-white">{tk.id}</span>
+                <span className="bg-red-950 text-red-400 border border-red-800 px-2 py-0.5 rounded text-[10px] font-bold">{tk.priority}</span>
+              </div>
+              <p className="text-neutral-400">{tk.category}</p>
+              <span className="text-neutral-500 text-[10px] block">{tk.userName}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// =========================================================================
+// PORTAL 6: PROFILES SHOWCASE VIEW (Public Vitrine & Reputation)
+// =========================================================================
+function ProfilesShowcaseView({ store, currentUser }) {
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-8">
+      {/* Store Showcase Profile */}
+      <div className="bg-[#141414] border border-neutral-800 rounded-3xl overflow-hidden shadow-xl">
+        <div className="h-48 w-full relative">
+          <img src={store.banner} alt={store.name} className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-transparent to-transparent"></div>
+        </div>
+        <div className="p-6 -mt-12 relative flex items-end space-x-4">
+          <img src={store.image} alt={store.name} className="w-24 h-24 rounded-2xl border-4 border-[#141414] object-cover shadow-2xl" />
+          <div>
+            <h2 className="text-2xl font-black text-white">{store.name}</h2>
+            <span className="text-xs text-neutral-400">{store.city} • Perfil Comercial Verificado ZM</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Customer User Profile Card */}
+      <div className="bg-[#141414] border border-neutral-800 rounded-3xl p-6 space-y-4">
+        <h3 className="font-extrabold text-lg text-white">Seu Perfil de Cliente ZEROMINUTO</h3>
+        <div className="flex items-center space-x-4">
+          <div className="w-16 h-16 rounded-2xl bg-neutral-800 border border-neutral-700 flex items-center justify-center font-bold text-white text-xl">
+            {currentUser.name[0]}
+          </div>
+          <div>
+            <h4 className="font-bold text-white text-base">{currentUser.name}</h4>
+            <p className="text-xs text-neutral-400">{currentUser.email} • {currentUser.city}/RS</p>
+            <span className="inline-block mt-2 text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800 px-2.5 py-1 rounded-md font-bold">
+              Cliente Fiel (Pontos Acumulados: 120 pts)
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
